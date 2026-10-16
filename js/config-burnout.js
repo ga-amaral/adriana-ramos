@@ -10,12 +10,18 @@ window.ARADV_PAGE = {
   page: 'burnout',
   campanha: 'burnout',
   defaultMessage:
-    'Olá, Dra. Adriana! Li sobre Burnout e metas abusivas no trabalho e gostaria de entender melhor a minha situação, com sigilo.',
+    'Olá, gostaria de conversar sobre orientação trabalhista relacionada a metas e condições de trabalho.',
+  /* Mensagens por posição do botão (wa.me direto, sem dados de saúde). */
+  ctaMessages: {
+    meio: 'Olá, gostaria de entender como funciona a orientação trabalhista para profissionais do setor bancário.',
+    contato: 'Olá, gostaria de agendar uma conversa inicial sobre uma questão trabalhista. Prefiro não enviar documentos ou dados pessoais por aqui.'
+  },
+  extraTracking: true,
   h1Default: 'a',
   h1Variants: {
-    a: 'Está esgotado(a) por causa das metas do seu trabalho?',
-    b: 'Burnout causado pelo trabalho pode ser reconhecido como doença?',
-    c: 'Entenda seus direitos se o seu esgotamento tem relação com o trabalho'
+    a: 'Orientação trabalhista sobre metas e condições de trabalho',
+    b: 'Dúvidas trabalhistas no setor bancário?',
+    c: 'Entenda as opções jurídicas para a sua situação de trabalho'
   },
   questions: [
     { id: 'nome', label: 'Nome', type: 'text', required: true, autocomplete: 'name', placeholder: 'Como podemos te chamar?' },

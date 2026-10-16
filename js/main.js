@@ -60,7 +60,8 @@
   }
 
   function buildWaLink(location) {
-    var text = encodeURIComponent(CONFIG.defaultMessage);
+    var msgs = CONFIG.ctaMessages || {};
+    var text = encodeURIComponent(msgs[location] || CONFIG.defaultMessage);
     return (
       'https://wa.me/' + CONFIG.whatsappNumber +
       '?text=' + text
@@ -203,7 +204,10 @@
       consent_status: status
     });
     // Hook GTM (modo de consentimento) — ativado quando o GTM real for instalado:
-    // gtag('consent', 'update', { analytics_storage: status === 'accepted' ? 'granted' : 'denied', ad_storage: status === 'accepted' ? 'granted' : 'denied' });
+    if (CONFIG.extraTracking && typeof window.gtag === 'function') {
+      var v = status === 'accepted' ? 'granted' : 'denied';
+      window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+    }
     return payload;
   }
   function initConsent() {
@@ -416,8 +420,56 @@
     });
   }
 
+  /* ---------- Eventos extras (opt-in por página: CONFIG.extraTracking) ----------
+     Só contadores/índices — nunca texto digitado nem PII. */
+  function pushSimple(name, extra, h1variant) {
+    var ev = { event: name, page_path: window.location.pathname, h1_variant: h1variant || CONFIG.h1Default };
+    Object.keys(extra || {}).forEach(function (k) { ev[k] = extra[k]; });
+    window.dataLayer.push(ev);
+  }
+
+  function initExtraTracking(h1variant) {
+    // Scroll depth 25/50/75/90 (1x cada)
+    var depths = [25, 50, 75, 90], fired = {};
+    function onScroll() {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      if (max <= 0) return;
+      var pct = (window.pageYOffset / max) * 100;
+      depths.forEach(function (d) {
+        if (pct >= d && !fired[d]) { fired[d] = true; pushSimple('scroll_depth', { percent: d }, h1variant); }
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Tempo engajado 15/30/60 s (só conta com a aba visível)
+    var thresholds = [15, 30, 60], seconds = 0, tfired = {};
+    window.setInterval(function () {
+      if (document.hidden) return;
+      seconds += 1;
+      thresholds.forEach(function (t) {
+        if (seconds >= t && !tfired[t]) { tfired[t] = true; pushSimple('engagement_time', { threshold: t }, h1variant); }
+      });
+    }, 1000);
+
+    // FAQ aberto (só índice)
+    document.querySelectorAll('.faq details').forEach(function (d, i) {
+      d.addEventListener('toggle', function () {
+        if (d.open) pushSimple('faq_open', { question_index: i + 1 }, h1variant);
+      });
+    });
+
+    // Avaliações Google e telefone
+    document.querySelectorAll('[data-track]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        pushSimple(a.getAttribute('data-track'), { cta_location: a.getAttribute('data-track-loc') || 'unknown' }, h1variant);
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var h1variant = applyH1();
+    if (CONFIG.extraTracking) initExtraTracking(h1variant);
     wireCtas(h1variant);
     initContactForm(h1variant);
     initConsent();

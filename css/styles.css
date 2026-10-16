@@ -670,3 +670,10 @@ a:hover { color: var(--color-wine-deep); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* LP burnout: hero em coluna única e passos em 3 colunas */
+.hero__grid--single { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .hero__grid--single { grid-template-columns: minmax(0, 1fr); }
+  .steps--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
