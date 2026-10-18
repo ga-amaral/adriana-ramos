@@ -9,6 +9,8 @@
 window.ARADV_PAGE = {
   page: 'burnout',
   campanha: 'burnout',
+  /* Destino dos botões de WhatsApp: link rastreado (viewer Iuris Mídia). */
+  whatsappUrl: 'https://viewer.iurismidia.com.br/draadriana-burnout',
   defaultMessage:
     'Olá, gostaria de conversar sobre orientação trabalhista relacionada a metas e condições de trabalho.',
   /* Mensagens por posição do botão (wa.me direto, sem dados de saúde). */

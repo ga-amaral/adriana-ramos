@@ -60,6 +60,7 @@
   }
 
   function buildWaLink(location) {
+    if (CONFIG.whatsappUrl) return CONFIG.whatsappUrl;
     var msgs = CONFIG.ctaMessages || {};
     var text = encodeURIComponent(msgs[location] || CONFIG.defaultMessage);
     return (
