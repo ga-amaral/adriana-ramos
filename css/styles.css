@@ -677,3 +677,33 @@ a:hover { color: var(--color-wine-deep); }
   .hero__grid--single { grid-template-columns: minmax(0, 1fr); }
   .steps--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* LP insalubridade: hero sem foto — painel como coluna direita
+   (mesmo .hero-quick-panel da LP de gratificação, sem imagem por baixo). */
+.hero-visual--panel { display: flex; align-items: center; }
+.hero-visual--panel::after { content: none; }
+.hero-visual--panel .hero-quick-panel { position: relative; inset: auto; max-width: none; width: 100%; }
+
+/* LP insalubridade: select e checkboxes no formulário (js/main.js).
+   Regras separadas de propósito — o seletor input/textarea acima é
+   verificado por tools/check-responsivo.py. */
+.form-field select {
+  width: 100%; max-width: 100%; min-height: 48px; padding: 12px 14px;
+  border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.35);
+  background-color: #fff; color: var(--color-ink);
+  font-family: var(--font-body); font-size: 1rem; line-height: 1.5;
+}
+.form-field select:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; border-color: #fff; }
+.form-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 6px; }
+.form-fieldset legend { padding: 0; color: var(--color-on-wine); font-weight: 600; font-size: 0.92rem; }
+.form-options { display: grid; gap: 8px; }
+.form-option {
+  display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+  min-height: 44px; padding: 10px 0;
+  color: var(--color-on-wine-soft); font-size: 0.95rem; font-weight: 400;
+}
+.form-option input[type="checkbox"] {
+  flex: none; width: 20px; height: 20px; min-height: 0;
+  margin: 2px 0 0; padding: 0; accent-color: var(--color-gold);
+}
+.form-field[hidden] { display: none; }

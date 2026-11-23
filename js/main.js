@@ -26,7 +26,11 @@
     /* ==========================================================
        FORMULÁRIO (seção 10.2 da nota). PLACEHOLDER — cliente vai
        definir as perguntas exatas. Para editar: ajuste este array.
-       Tipos suportados: 'text' | 'tel' | 'email' | 'textarea'.
+       Tipos suportados: 'text' | 'tel' | 'email' | 'textarea' |
+       'select' (options: [{value,label}] ou string) |
+       'checkboxes' (options idem; valor final vira "a; b").
+       showIf: { id: 'campo', equals: 'valor' } exibe o campo só quando
+       o dependente tem aquele valor (limpo/oculto ao não casar).
        validate: 'phone' valida DDD+numero BR (10–11 dígitos,
        com ou sem 55). required marca campo obrigatório.
        ========================================================== */
@@ -258,36 +262,149 @@
     return /^(55)?\d{10,11}$/.test(digits);
   }
 
+  function fieldWrapId(id) { return 'f-' + id + '-wrap'; }
+  function optionValue(opt) { return typeof opt === 'string' ? opt : opt.value; }
+  function optionLabel(opt) { return typeof opt === 'string' ? opt : (opt.label || opt.value); }
+
+  /* Valor legível de um campo, independente do tipo. Checkboxes viram uma
+     lista "opção; opção"; select usa o texto da opção (ex.: "Não"), não o
+     value interno — a mensagem do WhatsApp precisa ser clara para leitura. */
+  function readFieldValue(q) {
+    if (q.type === 'checkboxes') {
+      var checked = document.querySelectorAll('#' + fieldWrapId(q.id) + ' input[type="checkbox"]:checked');
+      var picked = [];
+      checked.forEach(function (cb) { picked.push(cb.value); });
+      return picked.join('; ');
+    }
+    var el = document.getElementById('f-' + q.id);
+    if (!el) return '';
+    if (q.type === 'select') {
+      if (!el.value) return '';
+      var opt = el.options[el.selectedIndex];
+      return opt ? opt.textContent.trim() : el.value.trim();
+    }
+    return el.value.trim();
+  }
+
+  /* Campo condicional: só vale quando o campo dependente tem o valor esperado.
+     A comparação usa o value bruto do select (não o rótulo). Sem showIf, o
+     campo é sempre considerado visível (retrocompatível). */
+  function isFieldVisible(q) {
+    if (!q.showIf) return true;
+    if (q.showIf.type === 'checkboxes') {
+      return readFieldValue({ id: q.showIf.id, type: 'checkboxes' }) === String(q.showIf.equals);
+    }
+    var dep = document.getElementById('f-' + q.showIf.id);
+    return dep ? dep.value === String(q.showIf.equals) : false;
+  }
+
+  function clearField(q) {
+    if (q.type === 'checkboxes') {
+      document.querySelectorAll('#' + fieldWrapId(q.id) + ' input[type="checkbox"]').forEach(function (cb) {
+        cb.checked = false;
+      });
+    } else {
+      var el = document.getElementById('f-' + q.id);
+      if (el) el.value = '';
+    }
+  }
+
+  /* Mostra/esconde os condicionais; ao esconder, limpa o valor para não
+     enviar resposta obsoleta ao WhatsApp/Webhook. */
+  function syncConditionals() {
+    CONFIG.questions.forEach(function (q) {
+      if (!q.showIf) return;
+      var wrap = document.getElementById(fieldWrapId(q.id));
+      if (!wrap) return;
+      var show = isFieldVisible(q);
+      if (wrap.hidden === !show) return;
+      wrap.hidden = !show;
+      if (!show) {
+        clearField(q);
+        var err = document.getElementById('f-' + q.id + '-err');
+        if (err) err.textContent = '';
+      }
+    });
+  }
+
   function renderFormFields(container) {
     CONFIG.questions.forEach(function (q) {
       var wrap = document.createElement('div');
       wrap.className = 'form-field' + (q.full ? ' form-field--full' : '');
+      wrap.id = fieldWrapId(q.id);
+      if (q.showIf) wrap.hidden = true;
 
-      var label = document.createElement('label');
-      label.setAttribute('for', 'f-' + q.id);
-      label.textContent = q.label + (q.required ? ' *' : '');
+      var input;
 
-      var input = q.type === 'textarea'
-        ? document.createElement('textarea')
-        : document.createElement('input');
-      if (q.type !== 'textarea') input.setAttribute('type', q.type || 'text');
-      input.id = 'f-' + q.id;
-      input.name = q.id;
-      if (q.placeholder) input.setAttribute('placeholder', q.placeholder);
-      if (q.autocomplete) input.setAttribute('autocomplete', q.autocomplete);
-      /* Obrigatoriedade SÓ na validação customizada (validateField): não usar o
-         atributo nativo `required` para nunca disparar a bolha nativa do
-         navegador — só nossos erros inline. AT recebe aria-required. */
-      if (q.required) input.setAttribute('aria-required', 'true');
-      if (q.type === 'tel') input.setAttribute('inputmode', 'tel');
-      input.setAttribute('aria-describedby', 'f-' + q.id + '-err');
+      if (q.type === 'checkboxes') {
+        /* Grupo de múltipla escolha: fieldset + legend (a11y nativa). */
+        var fs = document.createElement('fieldset');
+        fs.className = 'form-fieldset';
+        var legend = document.createElement('legend');
+        legend.textContent = q.label + (q.required ? ' *' : '');
+        var options = document.createElement('div');
+        options.className = 'form-options';
+        (q.options || []).forEach(function (opt) {
+          var optLabel = document.createElement('label');
+          optLabel.className = 'form-option';
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.name = q.id;
+          cb.value = optionValue(opt);
+          cb.setAttribute('data-form-id', q.id);
+          if (q.required) cb.setAttribute('aria-required', 'true');
+          var text = document.createElement('span');
+          text.textContent = optionLabel(opt);
+          optLabel.appendChild(cb);
+          optLabel.appendChild(text);
+          options.appendChild(optLabel);
+        });
+        fs.appendChild(legend);
+        fs.appendChild(options);
+        wrap.appendChild(fs);
+        input = fs;
+      } else {
+        var label = document.createElement('label');
+        label.setAttribute('for', 'f-' + q.id);
+        label.textContent = q.label + (q.required ? ' *' : '');
+
+        if (q.type === 'select') {
+          input = document.createElement('select');
+          var placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = q.placeholder || 'Selecione uma opção';
+          input.appendChild(placeholder);
+          (q.options || []).forEach(function (opt) {
+            var o = document.createElement('option');
+            o.value = optionValue(opt);
+            o.textContent = optionLabel(opt);
+            input.appendChild(o);
+          });
+        } else if (q.type === 'textarea') {
+          input = document.createElement('textarea');
+        } else {
+          input = document.createElement('input');
+          input.setAttribute('type', q.type || 'text');
+        }
+
+        input.id = 'f-' + q.id;
+        input.name = q.id;
+        if (q.placeholder && q.type !== 'select') input.setAttribute('placeholder', q.placeholder);
+        if (q.autocomplete) input.setAttribute('autocomplete', q.autocomplete);
+        /* Obrigatoriedade SÓ na validação customizada (validateField): não usar o
+           atributo nativo `required` para nunca disparar a bolha nativa do
+           navegador — só nossos erros inline. AT recebe aria-required. */
+        if (q.required) input.setAttribute('aria-required', 'true');
+        if (q.type === 'tel') input.setAttribute('inputmode', 'tel');
+        input.setAttribute('aria-describedby', 'f-' + q.id + '-err');
+
+        wrap.appendChild(label);
+        wrap.appendChild(input);
+      }
 
       var err = document.createElement('p');
       err.className = 'form-error';
       err.id = 'f-' + q.id + '-err';
-
-      wrap.appendChild(label);
-      wrap.appendChild(input);
       wrap.appendChild(err);
       container.appendChild(wrap);
     });
@@ -303,14 +420,16 @@
 
   function validateField(q, input) {
     var err = document.getElementById('f-' + q.id + '-err');
-    var value = input.value.trim();
+    var value = readFieldValue(q);
     var message = '';
-    if (q.required && !value) {
-      message = 'Por favor, preencha este campo.';
+    if (q.required && isFieldVisible(q) && !value) {
+      message = q.type === 'checkboxes'
+        ? 'Selecione pelo menos uma opção.'
+        : 'Por favor, preencha este campo.';
     } else if (value && q.validate === 'phone' && !isValidPhone(value)) {
       message = 'Informe um telefone válido com DDD, ex.: (94) 98426-4945.';
     }
-    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
     if (err) err.textContent = message;
     return message;
   }
@@ -318,6 +437,7 @@
   function buildFormMessage(values) {
     var lines = [CONFIG.formIntro, ''];
     CONFIG.questions.forEach(function (q) {
+      if (!isFieldVisible(q)) return;
       lines.push(q.label + ': ' + (values[q.id] || '—'));
     });
     return lines.join('\n');
@@ -331,6 +451,7 @@
     if (!CONFIG.webhookUrl || typeof window.fetch !== 'function') return;
     var payload = {};
     CONFIG.questions.forEach(function (q) {
+      if (!isFieldVisible(q)) return;
       payload[q.id] = values[q.id] || '';
     });
     payload.page = CONFIG.page || 'horas-extras';
@@ -378,17 +499,28 @@
     if (!form || !container) return;
     form.noValidate = true; /* reforço via JS ao novalidate do HTML */
     renderFormFields(container);
+    syncConditionals();
 
     // Máscara em tempo real + validação progressiva ao digitar.
     container.addEventListener('input', function (e) {
       var input = e.target;
       var q = CONFIG.questions.filter(function (x) { return 'f-' + x.id === input.id; })[0];
+      if (!q && input.getAttribute) {
+        var fieldId = input.getAttribute('data-form-id');
+        q = CONFIG.questions.filter(function (x) { return x.id === fieldId; })[0];
+      }
       if (!q) return;
       if (q.validate === 'phone') {
         var masked = maskPhone(input.value);
         if (masked !== input.value) input.value = masked;
       }
-      validateField(q, input);
+      validateField(q, q.type === 'checkboxes' ? document.getElementById(fieldWrapId(q.id)) : input);
+    });
+
+    // Campos condicionais (showIf) reagem a select/checkbox; 'change' cobre
+    // navegadores que não disparam 'input' em select.
+    container.addEventListener('change', function () {
+      syncConditionals();
     });
 
     form.addEventListener('submit', function (e) {
@@ -396,11 +528,16 @@
       var values = {};
       var firstInvalid = null;
       CONFIG.questions.forEach(function (q) {
-        var input = document.getElementById('f-' + q.id);
-        var raw = input.value.trim();
+        if (!isFieldVisible(q)) { values[q.id] = ''; return; }
+        var field = q.type === 'checkboxes'
+          ? document.getElementById(fieldWrapId(q.id))
+          : document.getElementById('f-' + q.id);
+        var raw = readFieldValue(q);
         // Telefone: wa.me e webhook recebem SÓ dígitos; a máscara é visual.
         values[q.id] = q.validate === 'phone' ? raw.replace(/\D/g, '') : raw;
-        if (validateField(q, input) && !firstInvalid) firstInvalid = input;
+        if (validateField(q, field) && !firstInvalid) {
+          firstInvalid = q.type === 'checkboxes' ? field.querySelector('input') : field;
+        }
       });
       if (firstInvalid) {
         setStatus('error', 'Verifique os campos destacados e tente novamente.');

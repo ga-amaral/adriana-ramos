@@ -32,7 +32,10 @@ class P(HTMLParser):
         top, pos = self.stack.pop()
         if top != t: self.err.append("esperado </%s> (%s), veio </%s> (%s)" % (top, pos, t, self.getpos()))
 
-for f in ("horas-extras-cargo-confianca.html", "politica-de-privacidade.html"):
+PAGES = ("horas-extras-cargo-confianca.html", "politica-de-privacidade.html",
+         "insalubridade-limpeza-banheiros.html")
+
+for f in PAGES:
     html = io.open(f, encoding="utf-8").read()
     p = P(); p.feed(html)
     ok("%s: HTML balanceado" % f, not p.stack and not p.err,
@@ -44,7 +47,7 @@ print("\n[2] LARGURA UTIL POR VIEWPORT (px de conteudo real)")
 def clamp(lo, pref, hi):
     return max(lo, min(pref, hi))
 
-WIDTHS = [320, 375, 414, 768, 1024, 1440, 1920]
+WIDTHS = [320, 360, 375, 390, 414, 768, 1024, 1440, 1920]
 CONTAINER_MAX = 1120
 
 rows = []
@@ -111,8 +114,10 @@ ok("todo grid multi-coluna usa minmax(0/min-content) ou auto-fit",
    not re.findall(r"grid-template-columns:\s*\d+fr \d+fr(?! )", css),
    str(re.findall(r"grid-template-columns:\s*\d+fr \d+fr(?! )", css)))
 
-for f in ("horas-extras-cargo-confianca.html", "politica-de-privacidade.html"):
+for f in PAGES:
     html = io.open(f, encoding="utf-8").read()
+    # O iframe noscript do GTM tem style funcional (nao e layout).
+    html = re.sub(r'<noscript><iframe[^>]*style="display:none[^"]*"[^>]*></iframe></noscript>', "", html)
     inline = re.findall(r'style="[^"]*"', html)
     ok("%s: sem style= inline de layout" % f, not inline, str(inline))
     ok("%s: viewport meta correta" % f,
