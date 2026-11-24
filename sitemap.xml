@@ -1,40 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- TODO(cliente): substituir EXEMPLO-DOMINIO pelo domínio final e ajustar lastmod. URLs limpas via vercel.json (rewrites); .html direto continua funcionando como fallback. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.EXEMPLO-DOMINIO.com.br/</loc>
-    <lastmod>2026-09-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://www.EXEMPLO-DOMINIO.com.br/horas-extras</loc>
-    <lastmod>2026-09-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.EXEMPLO-DOMINIO.com.br/burnout</loc>
-    <lastmod>2026-09-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.EXEMPLO-DOMINIO.com.br/gratificacao</loc>
-    <lastmod>2026-09-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.EXEMPLO-DOMINIO.com.br/insalubridade</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.EXEMPLO-DOMINIO.com.br/politica-de-privacidade</loc>
-    <lastmod>2026-09-04</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
+  <url><loc>https://www.draadrianaramosadvocacia.com.br/insalubridade-limpeza-banheiros</loc></url>
+  <url><loc>https://www.draadrianaramosadvocacia.com.br/burnout-metas-abusivas</loc></url>
+  <url><loc>https://www.draadrianaramosadvocacia.com.br/horas-extras-cargo-confianca</loc></url>
+  <url><loc>https://www.draadrianaramosadvocacia.com.br/gratificacao-funcao-bancario</loc></url>
+  <url><loc>https://www.draadrianaramosadvocacia.com.br/politica-de-privacidade</loc></url>
 </urlset>

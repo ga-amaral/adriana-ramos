@@ -63,24 +63,60 @@
     return CONFIG.h1Default;
   }
 
+  /* ---------- Parâmetros de anúncio (opt-in: CONFIG.adsCapture) ----------
+     Guarda na sessão apenas identificadores de clique/campanha — nunca nome,
+     telefone ou texto digitado. Preserva o primeiro valor recebido e completa
+     o que faltar em recarregamentos (ex.: gclid + utm em links diferentes). */
+  var ADS_KEY = 'aradv_ads_v1';
+  var ADS = {};
+
+  function readAdsParams() {
+    if (!CONFIG.adsCapture) return {};
+    var keys = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_campaign', 'utm_term'];
+    var stored = {};
+    try {
+      stored = JSON.parse(window.sessionStorage.getItem(ADS_KEY) || '{}') || {};
+    } catch (e) { stored = {}; }
+    var params = null;
+    try { params = new URLSearchParams(window.location.search); } catch (e) { params = null; }
+    if (!params) return stored;
+    var changed = false;
+    keys.forEach(function (k) {
+      var v = params.get(k);
+      if (v && !stored[k]) { stored[k] = v; changed = true; }
+    });
+    if (changed) {
+      try { window.sessionStorage.setItem(ADS_KEY, JSON.stringify(stored)); } catch (e) {}
+    }
+    return stored;
+  }
+
+  /* Ref curta do clique de anúncio no fim da mensagem do WhatsApp (só com gclid). */
+  function appendRef(text) {
+    if (!CONFIG.refPrefix || !ADS.gclid) return text;
+    return text + '\n\nRef: ' + CONFIG.refPrefix + String(ADS.gclid).slice(0, 6);
+  }
+
   function buildWaLink(location) {
     if (CONFIG.whatsappUrl) return CONFIG.whatsappUrl;
     var msgs = CONFIG.ctaMessages || {};
-    var text = encodeURIComponent(msgs[location] || CONFIG.defaultMessage);
+    var text = msgs[location] || CONFIG.defaultMessage;
     return (
       'https://wa.me/' + CONFIG.whatsappNumber +
-      '?text=' + text
+      '?text=' + encodeURIComponent(appendRef(text))
     );
   }
 
   function pushEvent(location, h1variant) {
     // Nunca enviar PII (nome, telefone, mensagem) ao analytics.
-    window.dataLayer.push({
+    var ev = {
       event: 'whatsapp_click',
       cta_location: location || 'unknown',
       page_path: window.location.pathname,
       h1_variant: h1variant || CONFIG.h1Default
-    });
+    };
+    if (CONFIG.produto) ev.produto = CONFIG.produto;
+    window.dataLayer.push(ev);
   }
 
   function applyH1() {
@@ -154,6 +190,20 @@
     var links = document.querySelectorAll('[data-wa-cta]');
     links.forEach(function (a) {
       var loc = a.getAttribute('data-wa-cta') || 'unknown';
+      if (CONFIG.directCtas) {
+        /* Funil direto (LP de Ads): todo CTA abre o wa.me na hora, sem passar
+           pelo formulário. O form fica como caminho secundário da seção final. */
+        a.href = buildWaLink(loc);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+        if (!a.hasAttribute('data-wa-bound')) {
+          a.setAttribute('data-wa-bound', '1');
+          a.addEventListener('click', function () {
+            pushEvent(loc, h1variant);
+          });
+        }
+        return;
+      }
       if (!form) {
         // Fallback (página sem formulário): wa.me direto, como antes.
         a.href = buildWaLink(loc);
@@ -435,6 +485,12 @@
   }
 
   function buildFormMessage(values) {
+    if (typeof CONFIG.formMessage === 'function') {
+      try {
+        var custom = CONFIG.formMessage(values);
+        if (custom) return String(custom);
+      } catch (e) { /* usa o formato padrão abaixo */ }
+    }
     var lines = [CONFIG.formIntro, ''];
     CONFIG.questions.forEach(function (q) {
       if (!isFieldVisible(q)) return;
@@ -459,6 +515,14 @@
     payload.page_path = window.location.pathname;
     payload.h1_variant = h1variant || CONFIG.h1Default;
     payload.timestamp = new Date().toISOString();
+    if (CONFIG.adsCapture) {
+      payload.gclid = ADS.gclid || '';
+      payload.gbraid = ADS.gbraid || '';
+      payload.wbraid = ADS.wbraid || '';
+      payload.utm_source = ADS.utm_source || '';
+      payload.utm_campaign = ADS.utm_campaign || '';
+      payload.utm_term = ADS.utm_term || '';
+    }
     try {
       window.fetch(CONFIG.webhookUrl, {
         method: 'POST',
@@ -545,14 +609,9 @@
         return;
       }
       var url = 'https://wa.me/' + CONFIG.whatsappNumber +
-        '?text=' + encodeURIComponent(buildFormMessage(values));
+        '?text=' + encodeURIComponent(appendRef(buildFormMessage(values)));
       sendToWebhook(values, h1variant);
-      window.dataLayer.push({
-        event: 'whatsapp_click',
-        cta_location: 'form_cta_final',
-        page_path: window.location.pathname,
-        h1_variant: h1variant || CONFIG.h1Default
-      });
+      pushEvent(CONFIG.directCtas ? 'form' : 'form_cta_final', h1variant);
       setStatus('success', 'Mensagem pronta! Abrimos o WhatsApp — é só apertar enviar por lá.');
       window.open(url, '_blank', 'noopener');
     });
@@ -606,6 +665,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    ADS = readAdsParams();
     var h1variant = applyH1();
     if (CONFIG.extraTracking) initExtraTracking(h1variant);
     wireCtas(h1variant);

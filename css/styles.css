@@ -707,3 +707,38 @@ a:hover { color: var(--color-wine-deep); }
   margin: 2px 0 0; padding: 0; accent-color: var(--color-gold);
 }
 .form-field[hidden] { display: none; }
+
+/* LP insalubridade: faixa de fatos logo abaixo do hero.
+   Mobile empilhado com régua dourada; ≥768px em 3 colunas. */
+.facts-strip {
+  background: var(--color-wine-mid);
+  border-block: 1px solid rgba(210, 169, 81, 0.35);
+  color: var(--color-on-wine-soft);
+}
+.facts-strip .container { padding-block: 16px; }
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.facts li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 0.95rem; line-height: 1.4; margin: 0;
+}
+.facts li + li { border-top: 1px solid rgba(210, 169, 81, 0.25); padding-top: 10px; }
+.facts svg { flex: none; margin-top: 2px; color: var(--color-gold); }
+.facts strong { color: #fff; }
+@media (min-width: 768px) {
+  .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .facts li + li { border-top: 0; padding-top: 0; }
+}
+
+/* LP insalubridade: banner de cookies compacto no mobile (2 linhas, ~90px),
+   posicionado acima do .sticky-cta para não cobrir o CTA fixo. */
+@media (max-width: 767px) {
+  .page-insalubridade .cookie-banner {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    padding: 6px 12px; gap: 4px; border-radius: 12px;
+  }
+  .page-insalubridade .cookie-banner p { font-size: 0.78rem; line-height: 1.3; margin: 0; }
+  .page-insalubridade .cookie-banner__actions { gap: 8px; }
+  .page-insalubridade .cookie-banner__actions .btn {
+    flex: 1; min-height: 44px; padding: 8px 12px; font-size: 0.82rem;
+  }
+}

@@ -1,93 +1,60 @@
 /* ============================================================
    Config da LP Insalubridade na Limpeza — carregado ANTES de js/main.js
-   (defer em ordem). Só overrides; a lógica (scroll, validação, máscara,
-   webhook, consentimento, FAQ, campos condicionais) vive em main.js.
+   (defer em ordem). Só overrides; a lógica (CTAs, validação, webhook,
+   consentimento, FAQ) vive em main.js.
 
-   WhatsApp: fluxo padrão formulário -> wa.me (sem viewer). O link
-   viewer.iurismidia.com.br é exclusivo da LP de burnout.
+   Funil: todo CTA abre o WhatsApp direto (directCtas). O formulário fica
+   como caminho secundário no fim da página, com 3 perguntas e sem dados
+   pessoais (nome/telefone só existem dentro do próprio WhatsApp).
 
-   Formulário: qualifica a viabilidade jurídica (função, local, tempo de
-   empresa, adicional atual, vínculo) SEM dados pessoais sensíveis.
-   Webhook: mesmo endpoint do escritório; `page: 'insalubridade'` no
-   payload permite distinguir no n8n.
+   Tracking: gclid/gbraid/wbraid + UTMs ficam na sessão (adsCapture) e vão
+   no payload do webhook; só o gclid vira "Ref: INS-xxxxxx" na mensagem.
+   Webhook: mesmo endpoint do escritório; `page: 'insalubridade'` distingue
+   no n8n. O link viewer.iurismidia.com.br é exclusivo da LP de burnout.
    ============================================================ */
 window.ARADV_PAGE = {
   page: 'insalubridade',
+  produto: 'insalubridade',
   campanha: 'insalubridade limpeza',
-  defaultMessage:
-    'Olá, Dra. Adriana! Vi a página sobre adicional de insalubridade na limpeza e gostaria de entender a minha situação, com sigilo.',
   extraTracking: true,
+
+  /* Funil WhatsApp direto + captura de parâmetros de anúncio. */
+  directCtas: true,
+  adsCapture: true,
+  refPrefix: 'INS-',
+
+  defaultMessage:
+    'Olá, Dra. Adriana! Vim pela página de insalubridade na limpeza. Trabalho/trabalhei na limpeza de banheiros e quero entender se tenho direito à insalubridade. Pode me orientar?',
+
   h1Default: 'a',
   h1Variants: {
-    a: 'Você limpa banheiros de shopping ou supermercado e não recebe insalubridade?',
-    b: 'Você recolhe lixo e limpa banheiros usados por muitas pessoas?',
-    c: 'Auxiliar de limpeza: sua empresa paga corretamente os adicionais da sua atividade?'
+    a: 'Limpa banheiro de shopping, supermercado ou rodoviária? Você pode ter direito a insalubridade em grau máximo (40%)',
+    b: 'Auxiliar de limpeza: limpar banheiro público pode dar insalubridade de 40%',
+    c: 'Recolhe o lixo de banheiros usados por muita gente? Entenda o adicional de insalubridade'
   },
+
+  /* 3 perguntas rápidas. Sem nome, sem telefone, sem dado sensível. */
   questions: [
-    { id: 'nome', label: 'Nome', type: 'text', required: true, autocomplete: 'name', placeholder: 'Como podemos te chamar?' },
-    { id: 'telefone', label: 'WhatsApp para contato', type: 'tel', required: true, validate: 'phone', autocomplete: 'tel', placeholder: '(11) 99999-9999' },
-    {
-      id: 'funcao',
-      label: 'Qual é sua função?',
-      type: 'select',
-      required: true,
-      options: ['Auxiliar de limpeza', 'Auxiliar de serviços gerais', 'Coletor(a) de lixo', 'Outra função']
-    },
-    {
-      id: 'locais',
-      label: 'Onde você faz ou fazia a limpeza? (pode marcar mais de uma)',
-      type: 'checkboxes',
-      required: true,
-      full: true,
-      options: [
-        'Banheiros de shopping',
-        'Supermercado',
-        'Academia',
-        'Rodoviária, aeroporto ou terminal',
-        'Outro estabelecimento de grande circulação',
-        'Limpeza urbana / coleta de lixo',
-        'Galerias ou esgoto',
-        'Outro local'
-      ]
-    },
-    {
-      id: 'tempo_empresa',
-      label: 'Há quanto tempo você trabalha ou trabalhou na empresa?',
-      type: 'select',
-      required: true,
-      options: ['Menos de 1 ano', 'De 1 a 2 anos', 'Mais de 2 a 5 anos', 'Mais de 5 anos', 'Não sei informar']
-    },
-    {
-      id: 'recebe_insalubridade',
-      label: 'Você recebe ou recebia adicional de insalubridade?',
-      type: 'select',
-      required: true,
-      options: [
-        { value: 'sim', label: 'Sim' },
-        { value: 'nao', label: 'Não' },
-        { value: 'nao_sei', label: 'Não sei informar' }
-      ]
-    },
-    {
-      id: 'ainda_trabalha',
-      label: 'Você ainda trabalha nessa empresa?',
-      type: 'select',
-      required: true,
-      options: [
-        { value: 'sim', label: 'Sim' },
-        { value: 'nao', label: 'Não' }
-      ]
-    },
-    {
-      id: 'tempo_saida',
-      label: 'Se não trabalha mais, há quanto tempo saiu?',
-      type: 'select',
-      required: true,
-      showIf: { id: 'ainda_trabalha', equals: 'nao' },
-      options: ['Menos de 1 ano', 'De 1 a 2 anos', 'Mais de 2 anos', 'Não sei informar']
-    }
+    { id: 'funcao', label: 'Qual sua função?', type: 'select', required: true,
+      options: ['Auxiliar de limpeza', 'Serviços gerais', 'Coletor(a) de lixo', 'Outra'] },
+    { id: 'local', label: 'Onde limpa ou limpava?', type: 'select', required: true,
+      options: ['Banheiros de shopping', 'Supermercado', 'Academia', 'Rodoviária, aeroporto ou terminal',
+        'Hospital ou clínica', 'Outro local com muito público', 'Residência ou escritório'] },
+    { id: 'vinculo', label: 'Ainda trabalha lá?', type: 'select', required: true,
+      options: ['Sim', 'Saí há menos de 2 anos', 'Saí há mais de 2 anos'] }
   ],
+
   formIntro:
-    'Olá, Dra. Adriana! Vim pela página sobre adicional de insalubridade na limpeza e gostaria de entender melhor a minha situação, com sigilo.',
+    'Olá, Dra. Adriana! Vim pela página de insalubridade na limpeza e gostaria de entender a minha situação, com sigilo.',
+
+  /* Mensagem do formulário com as respostas já escritas. */
+  formMessage: function (v) {
+    return 'Olá, Dra. Adriana! Vim pela página de insalubridade na limpeza.\n' +
+      'Função: ' + (v.funcao || '—') + '\n' +
+      'Local: ' + (v.local || '—') + '\n' +
+      'Vínculo: ' + (v.vinculo || '—') + '\n\n' +
+      'Pode me orientar?';
+  },
+
   webhookUrl: 'https://n8n.globalportfolio.com.br/webhook/adriana-horas-extras'
 };
