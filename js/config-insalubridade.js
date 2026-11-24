@@ -5,7 +5,7 @@
 
    Funil: todo CTA abre o WhatsApp direto (directCtas). O formulário fica
    como caminho secundário no fim da página, com 3 perguntas e sem dados
-   pessoais (nome/telefone só existem dentro do próprio WhatsApp).
+   sensíveis (nome e WhatsApp são obrigatórios no formulário; nunca vão ao dataLayer).
 
    Tracking: gclid/gbraid/wbraid + UTMs ficam na sessão (adsCapture) e vão
    no payload do webhook; só o gclid vira "Ref: INS-xxxxxx" na mensagem.
@@ -33,8 +33,10 @@ window.ARADV_PAGE = {
     c: 'Recolhe o lixo de banheiros usados por muita gente? Entenda o adicional de insalubridade'
   },
 
-  /* 3 perguntas rápidas. Sem nome, sem telefone, sem dado sensível. */
+  /* Nome e WhatsApp obrigatórios + 3 perguntas rápidas. Sem dado sensível. */
   questions: [
+    { id: 'nome', label: 'Nome', type: 'text', required: true, autocomplete: 'name', placeholder: 'Como podemos te chamar?' },
+    { id: 'telefone', label: 'WhatsApp para contato', type: 'tel', required: true, validate: 'phone', autocomplete: 'tel', placeholder: '(94) 99999-9999' },
     { id: 'funcao', label: 'Qual sua função?', type: 'select', required: true,
       options: ['Auxiliar de limpeza', 'Serviços gerais', 'Coletor(a) de lixo', 'Outra'] },
     { id: 'local', label: 'Onde limpa ou limpava?', type: 'select', required: true,
@@ -50,6 +52,8 @@ window.ARADV_PAGE = {
   /* Mensagem do formulário com as respostas já escritas. */
   formMessage: function (v) {
     return 'Olá, Dra. Adriana! Vim pela página de insalubridade na limpeza.\n' +
+      'Nome: ' + (v.nome || '—') + '\n' +
+      'WhatsApp: ' + (v.telefone || '—') + '\n' +
       'Função: ' + (v.funcao || '—') + '\n' +
       'Local: ' + (v.local || '—') + '\n' +
       'Vínculo: ' + (v.vinculo || '—') + '\n\n' +
