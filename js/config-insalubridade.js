@@ -3,8 +3,8 @@
    (defer em ordem). Só overrides; a lógica (CTAs, validação, webhook,
    consentimento, FAQ) vive em main.js.
 
-   Funil: todo CTA abre o WhatsApp direto (directCtas). O formulário fica
-   como caminho secundário no fim da página, com 3 perguntas e sem dados
+   Funil: todo CTA rola até o formulário; o envio chama o webhook e abre o
+   WhatsApp com a mensagem pronta. O formulário tem 3 perguntas e sem dados
    sensíveis (nome e WhatsApp são obrigatórios no formulário; nunca vão ao dataLayer).
 
    Tracking: gclid/gbraid/wbraid + UTMs ficam na sessão (adsCapture) e vão
@@ -19,7 +19,7 @@ window.ARADV_PAGE = {
   extraTracking: true,
 
   /* Funil WhatsApp direto + captura de parâmetros de anúncio. */
-  directCtas: true,
+  directCtas: false, /* todo CTA rola até o formulário; o wa.me abre só no envio */
   adsCapture: true,
   refPrefix: 'INS-',
 

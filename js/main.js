@@ -611,7 +611,7 @@
       var url = 'https://wa.me/' + CONFIG.whatsappNumber +
         '?text=' + encodeURIComponent(appendRef(buildFormMessage(values)));
       sendToWebhook(values, h1variant);
-      pushEvent(CONFIG.directCtas ? 'form' : 'form_cta_final', h1variant);
+      pushEvent((CONFIG.directCtas || CONFIG.adsCapture) ? 'form' : 'form_cta_final', h1variant);
       setStatus('success', 'Mensagem pronta! Abrimos o WhatsApp — é só apertar enviar por lá.');
       window.open(url, '_blank', 'noopener');
     });
