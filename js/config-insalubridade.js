@@ -3,8 +3,8 @@
    (defer em ordem). Só overrides; a lógica (CTAs, validação, webhook,
    consentimento, FAQ) vive em main.js.
 
-   Funil: todo CTA rola até o formulário; o envio chama o webhook e abre o
-   WhatsApp com a mensagem pronta. O formulário tem 3 perguntas e sem dados
+   Funil: todo CTA abre o WhatsApp direto (directCtas). O formulário fica
+   como caminho secundário no fim da página, com 3 perguntas e sem dados
    sensíveis (nome e WhatsApp são obrigatórios no formulário; nunca vão ao dataLayer).
 
    Tracking: gclid/gbraid/wbraid + UTMs ficam na sessão (adsCapture) e vão
@@ -19,16 +19,16 @@ window.ARADV_PAGE = {
   extraTracking: true,
 
   /* Funil WhatsApp direto + captura de parâmetros de anúncio. */
-  directCtas: false, /* todo CTA rola até o formulário; o wa.me abre só no envio */
+  directCtas: true,
   adsCapture: true,
   refPrefix: 'INS-',
 
   defaultMessage:
-    'Olá, Dra. Adriana! Vim pela página de insalubridade na limpeza. Trabalho/trabalhei na limpeza de banheiros e quero entender se tenho direito à insalubridade. Pode me orientar?',
+    'Olá, Dra. Adriana! Gostaria de entender se minha atividade na limpeza pode dar direito à insalubridade.',
 
   h1Default: 'a',
   h1Variants: {
-    a: 'Limpa banheiro de shopping, supermercado ou rodoviária? Você pode ter direito a insalubridade em grau máximo (40%)',
+    a: 'Limpa banheiro de shopping ou supermercado? Você pode ter direito a insalubridade.',
     b: 'Auxiliar de limpeza: limpar banheiro público pode dar insalubridade de 40%',
     c: 'Recolhe o lixo de banheiros usados por muita gente? Entenda o adicional de insalubridade'
   },
@@ -37,13 +37,13 @@ window.ARADV_PAGE = {
   questions: [
     { id: 'nome', label: 'Nome', type: 'text', required: true, autocomplete: 'name', placeholder: 'Como podemos te chamar?' },
     { id: 'telefone', label: 'WhatsApp para contato', type: 'tel', required: true, validate: 'phone', autocomplete: 'tel', placeholder: '(94) 99999-9999' },
-    { id: 'funcao', label: 'Qual sua função?', type: 'select', required: true,
-      options: ['Auxiliar de limpeza', 'Serviços gerais', 'Coletor(a) de lixo', 'Outra'] },
-    { id: 'local', label: 'Onde limpa ou limpava?', type: 'select', required: true,
+    { id: 'funcao', label: 'Qual sua função?', type: 'select', required: false,
+      options: ['Auxiliar de limpeza', 'Serviços gerais', 'Coletor(a) de lixo', 'Outra', 'Não sei'] },
+    { id: 'local', label: 'Onde limpa ou limpava?', type: 'select', required: false,
       options: ['Banheiros de shopping', 'Supermercado', 'Academia', 'Rodoviária, aeroporto ou terminal',
-        'Hospital ou clínica', 'Outro local com muito público', 'Residência ou escritório'] },
-    { id: 'vinculo', label: 'Ainda trabalha lá?', type: 'select', required: true,
-      options: ['Sim', 'Saí há menos de 2 anos', 'Saí há mais de 2 anos'] }
+        'Hospital ou clínica', 'Outro local com muito público', 'Residência ou escritório', 'Não sei'] },
+    { id: 'vinculo', label: 'Ainda trabalha lá?', type: 'select', required: false,
+      options: ['Sim', 'Saí há menos de 2 anos', 'Saí há mais de 2 anos', 'Não sei'] }
   ],
 
   formIntro:
