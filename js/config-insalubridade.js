@@ -22,6 +22,9 @@ window.ARADV_PAGE = {
   directCtas: true,
   adsCapture: true,
   refPrefix: 'INS-',
+  noMobileAutofocus: true,    /* sem teclado automático no celular */
+  scrollFormLinks: true,      /* link "Prefiro preencher o formulário" (scroll_to_form) */
+  middleClickTracking: true,  /* clique do meio conta como whatsapp_click */
 
   defaultMessage:
     'Olá, Dra. Adriana! Gostaria de entender se minha atividade na limpeza pode dar direito à insalubridade.',
@@ -51,13 +54,15 @@ window.ARADV_PAGE = {
 
   /* Mensagem do formulário com as respostas já escritas. */
   formMessage: function (v) {
-    return 'Olá, Dra. Adriana! Vim pela página de insalubridade na limpeza.\n' +
-      'Nome: ' + (v.nome || '—') + '\n' +
-      'WhatsApp: ' + (v.telefone || '—') + '\n' +
-      'Função: ' + (v.funcao || '—') + '\n' +
-      'Local: ' + (v.local || '—') + '\n' +
-      'Vínculo: ' + (v.vinculo || '—') + '\n\n' +
-      'Pode me orientar?';
+    var lines = [
+      'Olá, Dra. Adriana! Vim pela página de insalubridade na limpeza.',
+      'Nome: ' + (v.nome || '—'),
+      'WhatsApp: ' + (v.telefone || '—')
+    ];
+    if (v.funcao) lines.push('Função: ' + v.funcao);
+    if (v.local) lines.push('Local: ' + v.local);
+    if (v.vinculo) lines.push('Vínculo: ' + v.vinculo);
+    return lines.join('\n') + '\n\nPode me orientar?';
   },
 
   webhookUrl: 'https://n8n.globalportfolio.com.br/webhook/adriana-horas-extras'

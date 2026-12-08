@@ -177,7 +177,9 @@
       }, 700);
     }
     var first = form ? form.querySelector('input, textarea, select') : null;
-    if (first && typeof first.focus === 'function') {
+    /* Opt-in (noMobileAutofocus): no celular o foco abriria o teclado sozinho. */
+    var skipFocus = CONFIG.noMobileAutofocus && window.innerWidth < 768;
+    if (first && !skipFocus && typeof first.focus === 'function') {
       window.setTimeout(function () {
         try { first.focus({ preventScroll: true }); }
         catch (e) { first.focus(); }
@@ -201,6 +203,12 @@
           a.addEventListener('click', function () {
             pushEvent(loc, h1variant);
           });
+          /* Opt-in (middleClickTracking): clique do meio (nova aba) também conta. */
+          if (CONFIG.middleClickTracking) {
+            a.addEventListener('auxclick', function (e) {
+              if (e.button === 1) pushEvent(loc, h1variant);
+            });
+          }
         }
         return;
       }
@@ -234,6 +242,26 @@
         });
       }
     });
+    /* Opt-in (scrollFormLinks): links "Prefiro preencher o formulário" rolam até o
+       bloco do formulário e medem a conversão secundária (scroll_to_form). */
+    if (CONFIG.scrollFormLinks) {
+      var formBlock = document.getElementById('formulario') || form;
+      document.querySelectorAll('a[data-scroll-form]').forEach(function (a) {
+        if (a.hasAttribute('data-scroll-bound')) return;
+        a.setAttribute('data-scroll-bound', '1');
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          window.dataLayer.push({
+            event: 'scroll_to_form',
+            cta_location: a.getAttribute('data-scroll-form'),
+            page_path: window.location.pathname,
+            h1_variant: h1variant || CONFIG.h1Default,
+            produto: CONFIG.produto
+          });
+          scrollToForm(formBlock);
+        });
+      });
+    }
     var telLinks = document.querySelectorAll('[data-wa-phone]');
     telLinks.forEach(function (el) {
       el.textContent = CONFIG.whatsappDisplay;

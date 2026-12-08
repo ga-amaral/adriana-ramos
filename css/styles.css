@@ -742,3 +742,18 @@ a:hover { color: var(--color-wine-deep); }
     flex: 1; min-height: 44px; padding: 8px 12px; font-size: 0.82rem;
   }
 }
+
+/* LP insalubridade: link secundário "Prefiro preencher o formulário" e âncoras do formulário */
+.page-insalubridade .hero__alt { margin: -8px 0 12px; }
+.page-insalubridade .hero__alt a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px;
+  color: var(--color-on-wine-soft); font-size: 0.95rem;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.page-insalubridade .hero__alt a:hover,
+.page-insalubridade .hero__alt a:focus-visible { color: #fff; }
+.page-insalubridade #contact-form,
+.page-insalubridade .cta-form { scroll-margin-top: 96px; }
+@media (max-width: 767px) {
+  .page-insalubridade .hero__alt { text-align: center; }
+}
