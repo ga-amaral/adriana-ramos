@@ -143,8 +143,58 @@
     } catch (e) { return false; }
   }
 
+  /* Opt-in (scrollFormOffsetFix): rola até o alvo descontando a altura do
+     cabeçalho fixo. O scrollIntoView do watchdog ignorava o scroll-margin-top
+     e interrompia o scroll suave no meio, deixando o título atrás do
+     cabeçalho. Consertar DEPOIS de um scroll suave nativo é instável (se a
+     thread principal engasga, pageYOffset congela e a correção briga com a
+     animação), então aqui a animação é própria (requestAnimationFrame): o alvo
+     é recalculado a cada quadro e o scroll termina exatamente no ponto certo. */
+  function formScrollOffset() {
+    var header = document.querySelector('.site-header');
+    var h = header ? header.getBoundingClientRect().height : 0;
+    return Math.max(96, Math.round(h + 16));
+  }
+
+  function targetScrollTop(form) {
+    return Math.max(0, Math.round(form.getBoundingClientRect().top + window.pageYOffset - formScrollOffset()));
+  }
+
+  function scrollToFormWithOffset(form) {
+    var htmlEl = document.documentElement;
+    var prevBehavior = htmlEl.style.scrollBehavior;
+    var startY = window.pageYOffset;
+    var dist = Math.abs(targetScrollTop(form) - startY);
+    var duration = prefersReducedMotion() ? 0 : Math.min(900, Math.max(350, dist * 0.12));
+    var t0 = null, rafId = 0;
+    function stop() {
+      window.cancelAnimationFrame(rafId);
+      ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) {
+        window.removeEventListener(ev, stop);
+      });
+      htmlEl.style.scrollBehavior = prevBehavior;
+    }
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var want = targetScrollTop(form);
+      var t = duration ? Math.min(1, (ts - t0) / duration) : 1;
+      var eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      window.scrollTo(0, Math.round(startY + (want - startY) * eased));
+      if (t < 1) { rafId = window.requestAnimationFrame(step); return; }
+      stop();
+    }
+    /* Se a pessoa tocar/rolar durante a animação, ela perde o controle. */
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) {
+      window.addEventListener(ev, stop, { passive: true });
+    });
+    htmlEl.style.scrollBehavior = 'auto'; /* o CSS smooth atrasaria cada quadro */
+    rafId = window.requestAnimationFrame(step);
+  }
+
   function scrollToForm(form) {
-    if (form && typeof form.scrollIntoView === 'function') {
+    if (form && CONFIG.scrollFormOffsetFix) {
+      scrollToFormWithOffset(form);
+    } else if (form && typeof form.scrollIntoView === 'function') {
       form.scrollIntoView({
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
         block: 'start'

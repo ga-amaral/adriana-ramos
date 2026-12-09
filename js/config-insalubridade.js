@@ -23,7 +23,8 @@ window.ARADV_PAGE = {
   adsCapture: true,
   refPrefix: 'INS-',
   noMobileAutofocus: true,    /* sem teclado automático no celular */
-  scrollFormLinks: true,      /* link "Prefiro preencher o formulário" (scroll_to_form) */
+  scrollFormOffsetFix: true,  /* rolagem até o formulário descontando o cabeçalho fixo */
+  scrollFormLinks: true,     /* link "Prefiro preencher o formulário" (scroll_to_form) */
   middleClickTracking: true,  /* clique do meio conta como whatsapp_click */
 
   defaultMessage:
