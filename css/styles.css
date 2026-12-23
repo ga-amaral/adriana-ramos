@@ -757,3 +757,15 @@ a:hover { color: var(--color-wine-deep); }
 @media (max-width: 767px) {
   .page-insalubridade .hero__alt { text-align: center; }
 }
+
+/* ---------- Carrossel de avaliações (LP insalubridade) ---------- */
+.page-insalubridade .reviews { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; margin: 24px 0 12px; padding: 4px 0 12px; }
+.page-insalubridade .review { flex: 0 0 min(100%, 340px); scroll-snap-align: start; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: 20px; }
+.page-insalubridade .review__head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.page-insalubridade .review__head img { border-radius: 50%; }
+.page-insalubridade .review__head strong { display: block; }
+.page-insalubridade .review__stars { color: var(--color-gold); }
+.page-insalubridade .review p { white-space: pre-line; margin: 0; color: var(--color-text-secondary); }
+.page-insalubridade .reviews__nav { display: flex; gap: 8px; }
+.page-insalubridade .reviews__nav button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--color-wine-mid); background: var(--color-surface); color: var(--color-wine-mid); font-size: 1.5rem; cursor: pointer; }
+.page-insalubridade .reviews__note { color: var(--color-text-muted); }
