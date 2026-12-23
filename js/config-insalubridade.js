@@ -32,9 +32,9 @@ window.ARADV_PAGE = {
 
   h1Default: 'a',
   h1Variants: {
-    a: 'Limpa banheiro de shopping ou supermercado? Você pode ter direito a insalubridade.',
-    b: 'Auxiliar de limpeza: limpar banheiro público pode dar insalubridade de 40%',
-    c: 'Recolhe o lixo de banheiros usados por muita gente? Entenda o adicional de insalubridade'
+    a: 'Limpa banheiro de shopping ou supermercado? Você pode ter dinheiro a receber.',
+    b: 'Auxiliar de limpeza: limpar banheiro público pode render 40% de insalubridade',
+    c: 'Recolhe o lixo de banheiros usados por muita gente? Isso pode render dinheiro a mais'
   },
 
   /* Nome e WhatsApp obrigatórios + 3 perguntas rápidas. Sem dado sensível. */
