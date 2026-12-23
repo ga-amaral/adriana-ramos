@@ -32,7 +32,7 @@ window.ARADV_PAGE = {
 
   h1Default: 'a',
   h1Variants: {
-    a: 'Limpa banheiro de shopping ou supermercado? Você pode ter dinheiro a receber.',
+    a: 'Limpa banheiro em local de grande circulação? Você pode ter dinheiro a receber.',
     b: 'Auxiliar de limpeza: limpar banheiro público pode render 40% de insalubridade',
     c: 'Recolhe o lixo de banheiros usados por muita gente? Isso pode render dinheiro a mais'
   },
@@ -44,8 +44,8 @@ window.ARADV_PAGE = {
     { id: 'funcao', label: 'Qual sua função?', type: 'select', required: false,
       options: ['Auxiliar de limpeza', 'Serviços gerais', 'Coletor(a) de lixo', 'Outra', 'Não sei'] },
     { id: 'local', label: 'Onde limpa ou limpava?', type: 'select', required: false,
-      options: ['Banheiros de shopping', 'Supermercado', 'Academia', 'Rodoviária, aeroporto ou terminal',
-        'Hospital ou clínica', 'Outro local com muito público', 'Residência ou escritório', 'Não sei'] },
+      options: ['Banheiros em local de grande circulação',
+        'Residência ou escritório', 'Outro local', 'Não sei'] },
     { id: 'vinculo', label: 'Ainda trabalha lá?', type: 'select', required: false,
       options: ['Sim', 'Saí há menos de 2 anos', 'Saí há mais de 2 anos', 'Não sei'] }
   ],
